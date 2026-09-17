@@ -16,7 +16,7 @@ Pure static site. Deploy to Cloudflare Pages (or any static host). No build, no 
 
 - Leaflet 1.9.4 (unpkg)
 - topojson-client 3.1.0 (unpkg)
-- CARTO dark basemap tiles
+- Esri World Dark Gray Canvas basemap tiles (no API key)
 - us-atlas counties/states GeoJSON (jsdelivr CDN)
 - kjhealy/fips-codes CSV (raw.githubusercontent.com)
 - OpenStreetMap Nominatim (for target geocoding)
