@@ -6,7 +6,7 @@ Internal AMP dashboard for market analysis, target-property benchmarking, and po
 
 - `index.html` — app shell (Leaflet map + panels)
 - `app.js` — client-side logic (~1600 LOC, no build step)
-- `data/` — precomputed JSON for Census/Allergan + Buxton datasets, plus `amp_locations.json` for the 83 AMP pushpins
+- `data/` — precomputed JSON for Census/Allergan + Buxton datasets, plus `amp_locations.json` for the 83 AMP pushpins and `restore_locations.json` for the 203 Restore Hyper Wellness studios (classification "Restore"; rebuild with `node geocode_restore.js <Restore Studio List.xlsx>` from the project root)
 
 ## Hosting
 

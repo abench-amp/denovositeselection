@@ -1145,8 +1145,12 @@ let ampVisible = false;
 const brandFilter = new Set();
 const classFilter = new Set();
 
+// Fixed colors for non-AMP overlays; AMP brands get a stable hash color
+const BRAND_COLOR_OVERRIDES = { 'Restore Hyper Wellness': '#38bdf8' };
+
 // Stable color per brand (hash-based)
 function brandColor(brand) {
+  if (BRAND_COLOR_OVERRIDES[brand]) return BRAND_COLOR_OVERRIDES[brand];
   let h = 0;
   for (let i = 0; i < brand.length; i++) h = (h * 31 + brand.charCodeAt(i)) >>> 0;
   const hue = h % 360;
@@ -1169,12 +1173,17 @@ function makePinIcon(color) {
 }
 
 async function loadAmpLocations() {
-  try {
-    const res = await fetch('data/amp_locations.json');
-    ampLocations = await res.json();
-  } catch (e) {
-    console.error('Failed to load AMP locations:', e);
-    ampLocations = [];
+  // AMP portfolio pins + Restore Hyper Wellness studio overlay (classification "Restore")
+  const files = ['data/amp_locations.json', 'data/restore_locations.json'];
+  ampLocations = [];
+  for (const f of files) {
+    try {
+      const res = await fetch(f);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      ampLocations = ampLocations.concat(await res.json());
+    } catch (e) {
+      console.error('Failed to load locations from ' + f + ':', e);
+    }
   }
 }
 
@@ -1209,6 +1218,7 @@ function renderAmpLayer() {
         <div class="tt-row"><span class="tt-label">Brand</span><span class="tt-value">${loc.brand}</span></div>
         <div class="tt-row"><span class="tt-label">Classification</span><span class="tt-value">${loc.classification}</span></div>
         <div class="tt-row"><span class="tt-label">City</span><span class="tt-value">${loc.city}, ${loc.state}</span></div>
+        ${loc.studio_code ? `<div class="tt-row"><span class="tt-label">Studio</span><span class="tt-value">${loc.studio_code}</span></div>` : ''}
         ${precisionNote}`;
       showHoverTip({ originalEvent: e.originalEvent }, html);
     });
@@ -1233,6 +1243,8 @@ function renderAmpLayer() {
           <div class="info-grid">
             <div class="info-stat full"><div class="label">Brand</div><div class="value highlight" style="font-size:14px;">${loc.brand}</div></div>
             <div class="info-stat full"><div class="label">Type</div><div class="value" style="font-size:14px;">${loc.classification}</div></div>
+            ${loc.studio_code ? `<div class="info-stat"><div class="label">Studio Code</div><div class="value" style="font-size:14px;">${loc.studio_code}</div></div>` : ''}
+            ${loc.owner ? `<div class="info-stat"><div class="label">Owner</div><div class="value" style="font-size:13px;">${loc.owner}</div></div>` : ''}
           </div>
         </div>`;
       panel.classList.add('visible');
